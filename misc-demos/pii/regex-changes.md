@@ -13,7 +13,7 @@
 
 **After:**
 ```
-| secret\s*[:=]\s*(?:"[A-Za-z0-9._~+/=!@#$%^&*-]{8,}"|'[A-Za-z0-9._~+/=!@#$%^&*-]{8,}'|[A-Za-z0-9._~+/=!@#$%^&*-]{8,})
+| secret\s*[:=]\s*(?:"[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}"|'[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}'|[A-Za-z0-9._~+/=!@\#$%^&*-]{8,})
 ```
 
 `secret` is now on its own line with a wider value charset covering `! @ # $ % ^ & *`, which covers the majority of common password special characters.
@@ -78,7 +78,7 @@ This is a structural gap in the current configuration that the message-level reg
 (
   (?:authorization|proxy-authorization)\s*[:=]\s*bearer\s+[A-Za-z0-9._~+/=-]{8,}
   | (?:access[_-]?token|refresh[_-]?token|auth[_-]?token|id[_-]?token|session[_-]?token|bearer|api[_-]?key)\s*[:=]\s*(?:"[A-Za-z0-9._~+/=-]{8,}"|'[A-Za-z0-9._~+/=-]{8,}'|[A-Za-z0-9._~+/=-]{8,})
-  | secret\s*[:=]\s*(?:"[A-Za-z0-9._~+/=!@#$%^&*-]{8,}"|'[A-Za-z0-9._~+/=!@#$%^&*-]{8,}'|[A-Za-z0-9._~+/=!@#$%^&*-]{8,})
+  | secret\s*[:=]\s*(?:"[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}"|'[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}'|[A-Za-z0-9._~+/=!@\#$%^&*-]{8,})
   | (?:device[_-]?id|client[_-]?device[_-]?id|oai[_-]?device[_-]?id)\s*[:=]\s*(?:"[A-Za-z0-9._:-]{8,}"|'[A-Za-z0-9._:-]{8,}'|[A-Za-z0-9._:-]{8,})
   | Bearer\s+[A-Za-z0-9._~+/=-]{8,}
   | eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}
