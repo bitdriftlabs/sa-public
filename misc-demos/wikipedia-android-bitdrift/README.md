@@ -132,6 +132,10 @@ Things to know:
   commands fail at once with `profiling_failed`. On a test device, turn the limiter off with
   `adb shell device_config put profiling_testing rate_limiter.disabled true` (undo with
   `device_config delete`).
+- **Stack sampling duration.** On Android, `stack_sampling_trace` times out at its default
+  `duration_ms` of 3000, because ProfilingManager adds about 2 seconds around the capture. Pass
+  `duration_ms` 2000. Use the app while it records: a short trace of an idle app can fail with
+  `no_usable_samples`.
 - **Attachment size.** Capture 0.52.0 uploads attachments compressed and resumable, up to 256 MiB
   per file, which covers a heap dump (about 20 to 26 MB here).
 - **Errors.** Handlers put the failure reason in the error message. On failure the SDK writes
