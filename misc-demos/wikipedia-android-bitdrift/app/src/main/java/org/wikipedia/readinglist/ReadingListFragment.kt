@@ -345,7 +345,7 @@ class ReadingListFragment : Fragment(), MenuProvider, ReadingListItemActionsDial
         val sortByRecentItem = menu.findItem(R.id.menu_sort_by_recent)
         val sortMode = Prefs.getReadingListPageSortMode(ReadingList.SORT_BY_NAME_ASC)
         sortByNameItem.setTitle(if (sortMode == ReadingList.SORT_BY_NAME_ASC) R.string.reading_list_sort_by_name_desc else R.string.reading_list_sort_by_name)
-        sortByRecentItem.setTitle(if (sortMode == ReadingList.SORT_BY_RECENT_DESC) R.string.reading_list_sort_by_recent_desc else R.string.reading_list_sort_by_recent)
+        sortByRecentItem.setTitle(if (sortMode == ReadingList.SORT_BY_RECENT_ASC) R.string.reading_list_sort_by_recent_desc else R.string.reading_list_sort_by_recent)
         val searchItem = menu.findItem(R.id.menu_search_lists)
         val sortOptionsItem = menu.findItem(R.id.menu_sort_options)
         val iconColor = if (toolbarExpanded) AppCompatResources.getColorStateList(requireContext(), android.R.color.white)
@@ -375,7 +375,7 @@ class ReadingListFragment : Fragment(), MenuProvider, ReadingListItemActionsDial
                 true
             }
             R.id.menu_sort_by_recent -> {
-                setSortMode(ReadingList.SORT_BY_RECENT_DESC, ReadingList.SORT_BY_RECENT_ASC)
+                setSortMode(ReadingList.SORT_BY_RECENT_ASC, ReadingList.SORT_BY_RECENT_DESC)
                 true
             }
             R.id.menu_reading_list_rename -> {
@@ -745,9 +745,16 @@ class ReadingListFragment : Fragment(), MenuProvider, ReadingListItemActionsDial
         ShareUtil.shareText(requireContext(), ReadingListPage.toPageTitle(page))
     }
 
-    override fun onManageCollections(pageId: Long) {
+    override fun onAddItemToOther(pageId: Long) {
         val page = getPageById(pageId) ?: return
-        SaveArticleSheetDialog.show(childFragmentManager, ReadingListPage.toPageTitle(page))
+        ExclusiveBottomSheetPresenter.show(childFragmentManager,
+                AddToReadingListDialog.newInstance(ReadingListPage.toPageTitle(page), InvokeSource.READING_LIST_ACTIVITY))
+    }
+
+    override fun onMoveItemToOther(pageId: Long) {
+        val page = getPageById(pageId) ?: return
+        ExclusiveBottomSheetPresenter.show(childFragmentManager,
+                MoveToReadingListDialog.newInstance(readingListId, ReadingListPage.toPageTitle(page), InvokeSource.READING_LIST_ACTIVITY))
     }
 
     override fun onSelectItem(pageId: Long) {
@@ -891,9 +898,7 @@ class ReadingListFragment : Fragment(), MenuProvider, ReadingListItemActionsDial
                 view.setTitleEllipsis()
                 view.setDescriptionMaxLines(2)
                 view.setDescriptionEllipsis()
-                val collectionsContainingPage = ReadingListBehaviorsUtil.getListsContainPage(page)
-                    .filterNot { it.isDefault }
-                view.setUpChipGroup(collectionsContainingPage)
+                view.setUpChipGroup(ReadingListBehaviorsUtil.getListsContainPage(page).filterNot { it.isDefault })
             } else {
                 view.hideChipGroup()
             }
@@ -1096,15 +1101,10 @@ class ReadingListFragment : Fragment(), MenuProvider, ReadingListItemActionsDial
                     val pages = AppDatabase.instance.readingListPageDao().getAllPageOccurrences(ReadingListPage.toPageTitle(it))
                     val listsContainingPage = AppDatabase.instance.readingListDao().getListsFromPageOccurrences(pages)
                     val listsToRemoveFrom = if (currentSearchQuery.isNullOrEmpty()) listOf(readingList!!) else listsContainingPage
+                    val firstList = listsToRemoveFrom.firstOrNull() ?: return@launch
 
                     ExclusiveBottomSheetPresenter.show(childFragmentManager,
-                            ReadingListItemActionsDialog.newInstance(
-                                listsToRemoveFrom[0].title,
-                                listsToRemoveFrom.size,
-                                it.id,
-                                actionMode != null,
-                                listsContainingPage.count { list -> !list.isDefault }
-                            ))
+                            ReadingListItemActionsDialog.newInstance(firstList.title, listsToRemoveFrom.size, it.id, actionMode != null))
                 }
                 return true
             }

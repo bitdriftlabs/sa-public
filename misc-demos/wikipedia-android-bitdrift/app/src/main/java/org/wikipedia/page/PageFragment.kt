@@ -95,7 +95,9 @@ import org.wikipedia.page.references.ReferenceDialog
 import org.wikipedia.page.shareafact.ShareHandler
 import org.wikipedia.page.tabs.Tab
 import org.wikipedia.places.PlacesActivity
-import org.wikipedia.readinglist.SaveArticleSheetDialog
+import org.wikipedia.readinglist.LongPressMenu
+import org.wikipedia.readinglist.ReadingListBehaviorsUtil
+import org.wikipedia.readinglist.database.ReadingListPage
 import org.wikipedia.settings.Prefs
 import org.wikipedia.suggestededits.PageSummaryForEdit
 import org.wikipedia.talk.TalkTopicsActivity
@@ -119,6 +121,7 @@ import org.wikipedia.watchlist.WatchlistViewModel
 import org.wikipedia.wiktionary.WiktionaryDialog
 import java.time.Duration
 import java.time.Instant
+import kotlin.coroutines.cancellation.CancellationException
 
 class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.CommunicationBridgeListener, ThemeChooserDialog.Callback,
     ReferenceDialog.Callback, WiktionaryDialog.Callback, WatchlistExpiryDialog.Callback {
@@ -699,18 +702,29 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
             if (Prefs.hasVisitedArticlePage && dateDiff.toDays() >= 1) {
                 lifecycleScope.launch(CoroutineExceptionHandler { _, t -> L.e(t) }) {
                     val campaignList = CampaignCollection.getActiveCampaigns()
-                    val availableCampaign = campaignList.find { campaign -> campaign.getAssetsForLang(app.appOrSystemLanguageCode) != null }
-                    availableCampaign?.let {
-                        val campaignId = it.getIdForLang(app.appOrSystemLanguageCode)
-                        if (!Prefs.announcementShownDialogs.contains(campaignId)) {
-                            DonorExperienceEvent.logAction("impression", "article_banner", pageTitle.wikiSite.languageCode, campaignId)
-                            campaignDialog = CampaignDialog(requireActivity(), it, onNeutralButtonClick = {
-                                donationReminderLauncher.launch(DonationReminderActivity.newIntent(requireContext()))
-                            })
-                            campaignDialog?.setCancelable(false)
-                            campaignDialog?.show()
-                        }
+                    val availableCampaign = campaignList.find { campaign -> campaign.getAssetsForLang(app.appOrSystemLanguageCode) != null } ?: return@launch
+                    val campaignId = availableCampaign.getIdForLang(app.appOrSystemLanguageCode)
+                    if (Prefs.announcementShownDialogs.contains(campaignId)) {
+                        return@launch
                     }
+                    try {
+                        if (AccountUtil.isLoggedIn && ServiceFactory.get(app.wikiSite).getUserInfo().query?.userInfo?.options?.wikimediaDonorCode?.isRecentDonor == true) {
+                            // If the user is a recent donor according to the Web preference, then explicitly mark this dialog as shown,
+                            // so it will no longer count towards re-querying the user info next time.
+                            Prefs.announcementShownDialogs = setOf(campaignId)
+                            return@launch
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        L.e(e)
+                    }
+                    DonorExperienceEvent.logAction("impression", "article_banner", pageTitle.wikiSite.languageCode, campaignId)
+                    campaignDialog = CampaignDialog(requireActivity(), availableCampaign, onNeutralButtonClick = {
+                        donationReminderLauncher.launch(DonationReminderActivity.newIntent(requireContext()))
+                    })
+                    campaignDialog?.setCancelable(false)
+                    campaignDialog?.show()
                 }
             }
         }
@@ -777,6 +791,7 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
                 return@addListener
             }
             bridge.onPcsReady()
+            bridge.execute(JavaScriptActionHandler.enableMediaCaptions())
             articleInteractionEvent?.logLoaded()
             callback()?.onPageLoadComplete()
 
@@ -988,9 +1003,9 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
         }
     }
 
-    fun openInNewForegroundTab(title: PageTitle, entry: HistoryEntry) {
+    fun openInNewForegroundTab(title: PageTitle, entry: HistoryEntry, highlightText: String? = null) {
         openInNewTab(title, entry, foregroundTabPosition)
-        pageFragmentLoadState.loadFromBackStack()
+        pageFragmentLoadState.loadFromBackStack(highlightText)
     }
 
     fun openFromExistingTab(title: PageTitle, entry: HistoryEntry) {
@@ -1410,7 +1425,29 @@ class PageFragment : Fragment(), BackPressedHandler, CommunicationBridge.Communi
 
     inner class PageActionItemCallback : PageActionItem.Callback {
         override fun onSaveSelected() {
-            title?.let { SaveArticleSheetDialog.show(childFragmentManager, it) }
+            if (model.isInReadingList) {
+                val anchor = if (Prefs.customizeToolbarOrder.contains(PageActionItem.SAVE.id))
+                    binding.pageActionsTabLayout else (requireActivity() as PageActivity).getOverflowMenu()
+                LongPressMenu(anchor, existsInAnyList = false, callback = object : LongPressMenu.Callback {
+                    override fun onAddRequest(entry: HistoryEntry, addToDefault: Boolean) {
+                        title?.run {
+                            ReadingListBehaviorsUtil.addToDefaultList(requireActivity(), this, addToDefault, InvokeSource.BOOKMARK_BUTTON)
+                        }
+                    }
+
+                    override fun onMoveRequest(page: ReadingListPage?, entry: HistoryEntry) {
+                        page?.let { readingListPage ->
+                            title?.run {
+                                ReadingListBehaviorsUtil.moveToList(requireActivity(), readingListPage.listId, this, InvokeSource.BOOKMARK_BUTTON)
+                            }
+                        }
+                    }
+                }).show(model.curEntry)
+            } else {
+                title?.run {
+                    ReadingListBehaviorsUtil.addToDefaultList(requireActivity(), this, true, InvokeSource.BOOKMARK_BUTTON)
+                }
+            }
             articleInteractionEvent?.logSaveClick()
         }
 

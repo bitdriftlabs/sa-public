@@ -382,6 +382,7 @@
     <string name="read_more_section">Read more</string>
     <string name="about_article_section">About this article</string>
     <string name="menu_gallery_visit_image_page">Go to image page</string>
+    <string name="menu_fullscreen_media_visit_file_page">Go to file page</string>
     <string name="gallery_error_draw_failed">Could not draw the image.</string>
     <string name="license_title">License for %s</string>
     <string name="gallery_menu_share">Share</string>
@@ -555,12 +556,12 @@
     <string name="reading_list_create_new">Create new</string>
     <string name="reading_list_title_exists">Reading list \"%s\" already exists.</string>
     <string name="reading_list_article_added_to_named">Added %1$s to %2$s.</string>
-    <string name="reading_list_article_added_to_default_list">Saved %s. Do you want to add it to a list?</string>
+    <string name="reading_list_article_added_to_default_list">Saved %s. Do you want to move it to a list?</string>
     <string name="reading_list_article_moved_to_named">Moved %1$s to %2$s.</string>
     <string name="reading_list_article_already_exists_message">All good! %1$s already contains %2$s.</string>
     <string name="reading_list_articles_already_exist_message">All good! %s already contains all articles.</string>
     <string name="reading_list_added_view_button">View list</string>
-    <string name="reading_list_add_to_list_button">Add to list</string>
+    <string name="reading_list_add_to_list_button">Move to list</string>
     <plurals name="format_reading_list_statistical_summary_without_size">
         <item quantity="one">1 article</item>
         <item quantity="other">%d articles</item>
@@ -623,7 +624,7 @@
     <string name="reading_lists_item_deleted">%s removed from lists</string>
     <string name="reading_list_item_delete_undo">Undo</string>
     <string name="reading_list_deleted">%s deleted</string>
-    <string name="saved_list_empty_title">No saved articles yet</string>
+    <string name="saved_list_empty_title">No saved pages yet</string>
     <string name="reading_lists_empty_message">Add articles to a list for reading later, even when you\'re offline.</string>
     <string name="reading_lists_search_empty_articles_title">No saved articles found</string>
     <string name="reading_lists_search_empty_articles_message">We couldn\'t find “%s” in your saved articles.</string>
@@ -634,11 +635,6 @@
     <string name="reading_list_article_make_offline">Make this article available offline</string>
     <string name="reading_list_add_to_other_list">Add to another reading list</string>
     <string name="reading_list_move_to_other_list">Move to another reading list</string>
-    <string name="reading_list_add_to_collection">Add to a reading list</string>
-    <plurals name="reading_list_in_collections">
-        <item quantity="one">In 1 reading list</item>
-        <item quantity="other">In %d reading lists</item>
-    </plurals>
     <string name="reading_list_move_from_to_other_list">Move from %s to another reading list</string>
     <string name="reading_list_remove_from_list">Remove from %s</string>
     <string name="reading_list_remove_from_lists">Remove from reading lists</string>
@@ -2858,14 +2854,8 @@
     <!-- Reading lists -->
     <string name="reading_lists_tab_all_articles">All articles</string>
     <string name="reading_lists_tab_collections">Reading lists</string>
-    <string name="reading_lists_filter_content_description">Filter saved articles</string>
-    <string name="reading_lists_filter_not_in_collection">Not in a reading list</string>
-    <string name="reading_lists_empty_not_in_collection_title">All saved articles are in reading lists.</string>
     <string name="reading_lists_search_saved_articles">Search saved articles</string>
     <string name="reading_lists_search_collections">Search reading lists</string>
-    <string name="reading_lists_empty_collections_title">Organize saved articles with reading lists</string>
-    <string name="reading_lists_empty_collections_description">Create reading lists for places to travel to, favorite topics, and more.</string>
-    <string name="reading_lists_create_new_collection">Create a new reading list</string>
     <string name="reading_lists_remove_articles_confirm_dialog_title">Unsave article?</string>
     <string name="reading_lists_remove_articles_confirm_button">Unsave</string>
     <plurals name="reading_lists_remove_articles_confirm_dialog_message">
@@ -2876,9 +2866,6 @@
         <item quantity="one">Article removed from all associated reading lists.</item>
         <item quantity="other">%d articles removed from all associated reading lists.</item>
     </plurals>
-    <string name="reading_lists_save_sheet_empty_title">Collect the articles you love</string>
-    <string name="reading_lists_save_sheet_empty_message">Save articles in reading lists.</string>
-    <string name="reading_lists_save_sheet_create">Create</string>
     <plurals name="reading_lists_unsave_articles_confirm_dialog_message">
         <item quantity="one">Unsaving this article will remove it from all associated reading lists.</item>
         <item quantity="other">Unsaving these articles will remove it from all associated reading lists.</item>
@@ -2888,7 +2875,7 @@
     <string name="semantic_search_entry_point_card_message">Search within articles and jump straight to the relevant passage</string>
     <string name="semantic_search_entry_point_card_text_button">Try it now</string>
     <string name="semantic_search_info_dialog_title">What is this feature?</string>
-    <string name="semantic_search_info_dialog_message">Find answers to your questions inside Wikipedia articles and jump straight into the relevant passage. \n\nPassages are drawn from articles that people researched, wrote, and edited, each one backed by cited sources you can check.</string>
+    <string name="semantic_search_info_dialog_message">Some results include passages drawn from articles that people researched, wrote, and edited, each one backed by cited sources you can check. \n\nThis is an experiment to help us improve search.</string>
     <string name="semantic_search_info_dialog_button_text">Learn more</string>
     <string name="semantic_search_info_btn_content_description">Semantic search information icon button</string>
     <string name="semantic_search_close_btn_content_description">Semantic search disable and close icon button</string>
@@ -2905,19 +2892,16 @@
         <item quantity="other">%d references</item>
     </plurals>
     <string name="semantic_search_results_last_updated_label">Last updated %s</string>
-    <string name="semantic_search_results_feedback_title">Found what you were looking for?</string>
-    <string name="semantic_search_results_feedback_thumb_up_content_description">Thumbs up</string>
-    <string name="semantic_search_results_feedback_thumb_down_content_description">Thumbs down</string>
-    <string name="semantic_search_results_feedback_input_hint">Tell us more (optional)</string>
-    <string name="semantic_search_results_feedback_submit_button_text">Submit</string>
+    <string name="semantic_search_results_feedback_thumb_up_content_description">Yes</string>
+    <string name="semantic_search_results_feedback_thumb_down_content_description">No</string>
     <string name="semantic_search_results_feedback_submitted_message">Thanks for your feedback</string>
-    <string name="semantic_search_feedback_dialog_title">Feedback</string>
-    <string name="semantic_search_feedback_dialog_close_button_content_description">Close the semantic search feedback</string>
     <string name="preference_heading_semantic_search">Search</string>
     <string name="preference_title_semantic_search_within_articles">Search within articles</string>
-    <string name="preference_summary_semantic_search_jump_to_passage">Jump straight to the relevant passage</string>
-    <string name="semantic_search_snackbar_message">Module hidden. You can make it visible again via Settings</string>
-    <string name="semantic_search_snackbar_action_label">Modify</string>
+    <string name="preference_summary_semantic_search_passages_from_articles">Some results include passages from articles that people researched, wrote, and edited.</string>
+    <string name="semantic_search_trail_lead">Lead</string>
+    <string name="semantic_search_relevance_question">Is this result relevant?</string>
+    <string name="semantic_search_learn_more_button_text">Learn more</string>
+    <string name="semantic_search_turn_feature_off_button_text">Turn feature off</string>
 
     <!-- Notifications Experiment 1 -->
     <string name="notifications_experiment_discover_interests_title">Because you\'re interested in %s</string>

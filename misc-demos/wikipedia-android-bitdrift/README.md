@@ -8,7 +8,7 @@ device commands and profiling.
 
 Everything bitdrift adds is listed in [What's customized](#whats-customized). The rest is upstream
 Wikipedia code, last synced with upstream `main` at
-[`a4d1a30a77`](https://github.com/wikimedia/apps-android-wikipedia/commit/a4d1a30a77) (2026-11-18).
+[`af7d26725`](https://github.com/wikimedia/apps-android-wikipedia/commit/af7d26725) (2026-12-16).
 
 ## Quick start
 
