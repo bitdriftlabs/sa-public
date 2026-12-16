@@ -15,6 +15,7 @@ import kotlin.math.abs
  *  - Force OOM Now
  *  - Native Crash (SIGSEGV)
  *  - Force ANR (blocks the main thread)
+ *  - Force ANR Frame (blocks one frame for 6s, then recovers)
  *
  * Touches are observed by wrapping the window's callback rather than with an overlay view.
  * An overlay that returns false on ACTION_DOWN never sees the matching UP, so a quick tap
@@ -97,8 +98,14 @@ object GlobalDebugGesture : Application.ActivityLifecycleCallbacks {
     private fun showDialog(activity: Activity) {
         android.app.AlertDialog.Builder(activity)
             .setTitle("Debug Menu")
-            .setItems(arrayOf("Start Slow Leak (+256 KB / 500ms)", "Force OOM Now", "Native Crash (SIGSEGV)", "Force ANR (block main thread 60s)")) { _, which ->
-                if (which == 3) {
+            .setItems(arrayOf("Start Slow Leak (+256 KB / 500ms)", "Force OOM Now", "Native Crash (SIGSEGV)", "Force ANR (block main thread 60s)", "Force ANR Frame (block 6s, recovers)")) { _, which ->
+                if (which == 4) {
+                    Logger.logWarning(
+                        mapOf("type" to "forceAnrFrame", "screen" to activity::class.java.simpleName)
+                    ) { "ANR Frame Simulation Started" }
+                    // Post so the dialog dismisses first and the blocked frame belongs to the activity's window.
+                    Handler(Looper.getMainLooper()).post { DebugCrasher.forceAnrFrame(activity.window.decorView) }
+                } else if (which == 3) {
                     Logger.logWarning(
                         mapOf("type" to "forceAnr", "screen" to activity::class.java.simpleName)
                     ) { "ANR Simulation Started" }
