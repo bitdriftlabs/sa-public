@@ -168,7 +168,7 @@ class WikipediaApp : Application() {
             // No inactivity timeout: a new session starts on every SDK start (same as the old SessionStrategy.Fixed()).
             sessionConfiguration = SessionConfiguration(),
             // Attaches Android ANR (API 36+) and Java OOM (API 37+) profiles to fatal issues.
-            // Needs Capture 0.52.0+; until it ships, build with BITDRIFT_CAPTURE_VERSION=SNAPSHOT.
+            // Needs Capture 0.52.0+.
             configuration = Configuration(crashProfilingMode = CrashProfilingMode.AUTOMATIC),
         )
         // update local.properties to include ENTITY_ID (defaults to "demo")
