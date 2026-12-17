@@ -612,10 +612,6 @@
   <string name="reading_list_add_to_other_list">ٻئی پڑھݨ تندیر وچ شامل کرو</string>
   <string name="reading_list_move_to_other_list" fuzzy="true">ٻئے مجموعے وچ منتقل کرو</string>
   <string name="reading_list_add_to_collection">پڑھݨ تندیر وچ شامل کرو</string>
-  <plurals name="reading_list_in_collections" fuzzy="true">
-    <item quantity="one">ہک مجموعے وچ</item>
-    <item quantity="other">%d مجموعیاں وچ</item>
-  </plurals>
   <string name="reading_list_move_from_to_other_list" fuzzy="true">%s توں ٻئے مجموعے وچ منتقل کرو</string>
   <string name="reading_list_remove_from_list">%s کنوں ہٹاؤ</string>
   <string name="reading_list_remove_from_lists" fuzzy="true">مجموعیاں توں ہٹاؤ</string>
@@ -1020,7 +1016,7 @@
   <string name="suggested_edits_image_preview_dialog_tags">ٹیگ</string>
   <string name="suggested_edits_image_preview_dialog_date">تریخ</string>
   <string name="suggested_edits_image_preview_dialog_source">ماخذ/فوٹوگرافر</string>
-  <string name="suggested_edits_image_preview_dialog_licensing">لائیسنس</string>
+  <string name="suggested_edits_image_preview_dialog_licensing">لائسنس</string>
   <string name="suggested_edits_image_preview_dialog_more_info">ٻیاں معلومات</string>
   <string name="suggested_edits_image_preview_dialog_file_page_link_text">وکیمیڈیا کامنز تے فائل دا صفحہ</string>
   <string name="suggested_edits_image_preview_dialog_file_page_wikipedia_link_text">وکیپیڈیا تے فائل دا صفحہ</string>
@@ -1870,4 +1866,6 @@
   <string name="reading_lists_search_collections">پڑھݨ تندیراں دی ڳول</string>
   <string name="reading_lists_remove_articles_confirm_button" fuzzy="true">ہٹاؤ</string>
   <string name="semantic_search_results_last_updated_label">چھیکڑی تجدید تھئی %s</string>
+  <string name="semantic_search_results_feedback_thumb_up_content_description">جیا</string>
+  <string name="semantic_search_results_feedback_thumb_down_content_description">کو</string>
 </resources>
