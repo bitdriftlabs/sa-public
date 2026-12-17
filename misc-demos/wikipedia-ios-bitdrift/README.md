@@ -11,7 +11,7 @@ The official Wikipedia iOS app.
 
 ## bitdrift Capture
 
-This copy of the app is instrumented with the [bitdrift Capture SDK](https://docs.bitdrift.io/) 0.52.0. It is upstream [wikipedia-ios](https://github.com/wikimedia/wikipedia-ios) `main` as of 2026-10-22 (`755cd3b242`) plus the bitdrift changes:
+This copy of the app is instrumented with the [bitdrift Capture SDK](https://docs.bitdrift.io/) 0.53.0. It is upstream [wikipedia-ios](https://github.com/wikimedia/wikipedia-ios) `main` as of 2026-10-22 (`755cd3b242`) plus the bitdrift changes:
 
 - **SDK setup** (`AppDelegate.swift`): starts Capture with the key and host from `BitdriftLocal.xcconfig`, sets the entity ID, enables the URLSession and CocoaLumberjack integrations (swizzling disabled) and registers device commands.
 - **WebViews:** instrumented manually (article, link previews and `SinglePageWebViewController`). The article code that clears user scripts keeps the Capture bridge in place.

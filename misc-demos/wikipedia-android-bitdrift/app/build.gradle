@@ -1,3 +1,5 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 buildscript {
@@ -389,5 +391,74 @@ bitdrift {
     instrumentation {
         automaticOkHttpInstrumentation = true
         webViewAutomaticInstrumentationScope = JS_ENABLED
+    }
+}
+
+// Android only saves an ANR profile if its background trace is running, which it normally starts at
+// random. This test setting keeps the trace running for the dev build, so every ANR gets a profile.
+// Only adb can change it, so it is applied after installDevDebug. It never fails the build.
+abstract class EnableAnrTracing extends DefaultTask {
+    static final String SETTING = 'profiling_testing system_triggered_profiling.testing_package_name'
+
+    @Internal
+    abstract RegularFileProperty getAdb()
+
+    @Internal
+    abstract Property<String> getPackageName()
+
+    @Inject
+    abstract ExecOperations getExecOps()
+
+    @TaskAction
+    void enable() {
+        def onlySerial = System.getenv('ANDROID_SERIAL')
+        def serials = runAdb(['devices']).readLines()
+                .findAll { it.endsWith('\tdevice') }
+                .collect { it.split('\t')[0] }
+                .findAll { !onlySerial || it == onlySerial }
+        serials.each { serial ->
+            def sdk = shell(serial, 'getprop ro.build.version.sdk')
+            if (!sdk.isInteger() || sdk.toInteger() < 36) {
+                logger.lifecycle("ANR tracing: skipped ${serial}, needs Android 16 (API 36) or later")
+                return
+            }
+            // Android only reacts when the value changes, so clear it first to restart the trace.
+            shell(serial, "device_config delete ${SETTING}")
+            sleep(2000)
+            shell(serial, "device_config put ${SETTING} ${packageName.get()}")
+            if (shell(serial, "device_config get ${SETTING}") == packageName.get()) {
+                logger.lifecycle("ANR tracing: on for ${packageName.get()} on ${serial}")
+            } else {
+                logger.warn("ANR tracing: could not turn it on for ${serial}; see the README")
+            }
+        }
+    }
+
+    protected String shell(String serial, String command) {
+        return runAdb(['-s', serial, 'shell', command])
+    }
+
+    protected String runAdb(List<String> arguments) {
+        def output = new ByteArrayOutputStream()
+        execOps.exec {
+            commandLine([adb.get().asFile.path] + arguments)
+            standardOutput = output
+            errorOutput = new ByteArrayOutputStream()
+            ignoreExitValue = true
+        }
+        return output.toString().trim()
+    }
+}
+
+def enableAnrTracing = tasks.register('enableAnrTracing', EnableAnrTracing) {
+    group = 'install'
+    description = 'Keeps Android\'s background trace running for the dev build, so every ANR gets a profile.'
+    adb = androidComponents.sdkComponents.adb
+    packageName = 'org.wikipedia.dev'
+}
+
+tasks.configureEach {
+    if (name == 'installDevDebug') {
+        finalizedBy(enableAnrTracing)
     }
 }

@@ -34,6 +34,8 @@ Wikipedia code, last synced with upstream `main` at
    ./gradlew :app:installDevDebug
    ```
 
+   On Android 16+ this also turns on ANR tracing; see [Crash profiles](#crash-profiles).
+
 3. Open the app. It starts Capture on launch; find the device under **Entities** in bitdrift.
 
 Profiling commands need Android 15 (API 35) or later. ANR crash profiles need Android 16 (API 36)
@@ -49,7 +51,7 @@ file.
 | Area | Files | What it does |
 | --- | --- | --- |
 | SDK setup | `WikipediaApp.kt` | Starts Capture, sets the entity ID, turns on crash profiling, registers device commands |
-| Build | `app/build.gradle`, `gradle/libs.versions.toml` | Capture SDK and Gradle plugin, `local.properties` settings, automatic instrumentation |
+| Build | `app/build.gradle`, `gradle/libs.versions.toml` | Capture SDK and Gradle plugin, `local.properties` settings, automatic instrumentation, ANR tracing on install |
 | Logs | `util/log/L.kt` | Forwards the app's own logging to Capture |
 | Screen views | `analytics/eventplatform/BreadCrumbLogEvent.kt` | Logs a screen view whenever a screen is shown |
 | Analytics events | `analytics/eventplatform/EventPlatformClient.kt`, `analytics/testkitchen/TestKitchenAdapter.kt` | Copies Wikipedia's own analytics events into Capture logs |
@@ -96,6 +98,7 @@ logs a warning to Capture first, so the session shows what was triggered.
 | Force OOM Now | Allocates 1 MB every 50 ms until an `OutOfMemoryError` crashes the app |
 | Native Crash (SIGSEGV) | Kills the process with a native signal, reported on the next launch |
 | Force ANR (block main thread 60s) | Blocks the main thread. Tap the screen again, then choose **Close app** on the dialog for a fatal ANR. |
+| Force ANR Frame (block 6s, recovers) | Holds one frame past Capture's 5s threshold, logged as a `DroppedFrame` with `_frame_issue_type` = `ANR`. No tap needed, and no fatal ANR is reported. |
 
 ### Device commands
 
@@ -142,15 +145,26 @@ Things to know:
 With `CrashProfilingMode.AUTOMATIC`, Capture attaches Android's ANR system trace (API 36+) and Java
 OOM heap graph (API 37+) to the matching fatal issue, shown on the issue's **Profile** tab. Android
 only saves an ANR profile if a background trace happened to be running, so in production only some
-ANRs get one. To make every ANR get a profile on a test device:
+ANRs get one.
+
+In this demo, `./gradlew :app:installDevDebug` also turns on an Android test setting that keeps that
+trace running, so every ANR can get a profile. Android Studio's Run button doesn't run that step, so
+run it yourself, or add it to the run configuration under **Before launch**:
 
 ```sh
-adb shell device_config put profiling_testing system_triggered_profiling.testing_package_name org.wikipedia.dev
+./gradlew :app:enableAnrTracing
 ```
 
-Wait about a minute after launching the app, force an ANR from the debug menu, choose **Close app**,
-then reopen the app so the profile can upload. Turn test tracing off while running profiling
-commands, since a continuous trace can block them:
+To get a profile, use the app for a few seconds, force an ANR from the debug menu, choose
+**Close app**, then reopen the app so the profile can upload. If no profile arrives, check that the
+trace is running; this prints a `perfetto` process when it is:
+
+```sh
+adb shell ps -A | grep -w perfetto
+```
+
+If it prints nothing, run `enableAnrTracing` again. You can leave tracing on while running profiling
+commands. To turn it off until the next install:
 
 ```sh
 adb shell device_config delete profiling_testing system_triggered_profiling.testing_package_name
