@@ -1,5 +1,7 @@
 # bitdrift Instrumentation Guide
 
+**Version 1.5**: POC criteria moved to [poc-criteria.md](poc-criteria.md); adds SC-13..SC-20, PRE-7..PRE-9 and REQ rows to the step mapping.
+
 **Version 1.4** — adds a mandatory post-instrumentation iteration: first discover and validate the sessions, events, spans, network traffic, and crashes the app actually sends (Step 19), then build a substantial portfolio of crash workflows, operational workflows, and dashboards from that observed data (Step 20).
 
 **Version 1.2** — paired screen views with spans: Steps 4 and 10 instrument the same journey elements, Step 9 adds a cold-start span waterfall, and a [worked example](examples/journey-span-instrumentation.md) collects the traps. (1.1 added the account-side evaluation portion: crash-reporter cross-linking, crash/CUJ workflows and dashboards, and an evaluation readout.)
@@ -23,7 +25,7 @@ The order is tuned for a proof-of-concept: stand up the SDK (1–3), then light 
 
 > **Prefer to run this unattended?** This guide is the *human* reference — you read it and paste prompts in order. For a fully autonomous run (no human in the loop), use the companion **[AGENT_INSTRUMENTATION_GUIDE.md](AGENT_INSTRUMENTATION_GUIDE.md)** runbook, which adds a halt-on-failure preflight, a default for every decision point, and verification gates an agent can check by itself. Point your agent at that file and say *"execute this runbook."*
 
-> **Mapping to your POC.** Every step below lists the **POC criteria** it satisfies using this guide's own generic legend: `SC-n` = a *Success Criteria & Use Cases* category, `PRE-n` = a *Required Pre-POC Engineering* category. These IDs are self-contained shorthand for this guide, not tied to any specific customer's POC scope document — the [POC coverage matrix](#poc-success-criteria-coverage) at the bottom defines every one and shows the step(s) that cover it. If you're working from your own POC scope document, map its rows to these IDs (they follow bitdrift's standard POC criteria categories: event tracking, network monitoring, crash detection, memory, debugging, session management, insights & visualization, log forwarding, session replay, visual performance, and customer support).
+> **Mapping to your POC.** Every step below lists the **POC criteria** it satisfies (`SC-n`, `PRE-n`). [poc-criteria.md](poc-criteria.md) defines every ID; the [POC coverage matrix](#poc-success-criteria-coverage) at the bottom shows the step(s) that cover each one. If you're working from your own POC scope document, map its rows to these IDs.
 
 ---
 
@@ -193,7 +195,7 @@ The skill adds fields that attach to every subsequent log, including a field pro
 
 **Unlocks:** Dashboard filtering and slicing by any global field (e.g. isolate a release cohort by `app_variant`).
 
-**POC criteria:** SC-7 (Insights & Visualization — slice dashboards by any dimension), SC-11 (Customer Support — `user_id` in the Timeline session header).
+**POC criteria:** SC-7 (Insights & Visualization — slice dashboards by any dimension), SC-11 (Customer Support — `user_id` in the Timeline session header), PRE-8 (Custom & Global Fields: cohort dimensions set as fields).
 
 **Docs:** [Fields](https://docs.bitdrift.io/sdk/features/fields)
 
@@ -279,7 +281,7 @@ A small per-platform bridge file fixes hygiene rules 2, 3 and 5 once instead of 
 
 **Unlocks:** Spans waterfall in the Timeline; per-screen and per-phase p50/p90/p99 histograms across your whole user base, unsampled, by querying `_duration_ms` in Workflows.
 
-**POC criteria:** SC-1 (Event Tracking — precise p50/p90/p99 without sampling bias — *this is the primary step for SC-1*, and the default now covers every journey step rather than the 2–3 flows SC-1's test plan asks for), PRE-4 (Networking — wrap **custom** networking that isn't okhttp/URLSession in spans).
+**POC criteria:** SC-1 (Event Tracking — precise p50/p90/p99 without sampling bias — *this is the primary step for SC-1*, and the default now covers every journey step rather than the 2–3 flows SC-1's test plan asks for), PRE-4 (Networking — wrap **custom** networking that isn't okhttp/URLSession in spans), SC-13 (Critical User Journeys: per-step latency percentiles), PRE-7 (Custom Spans: spans time journey steps and other custom work).
 
 **Worked example:** [examples/journey-span-instrumentation.md](examples/journey-span-instrumentation.md) — the eight traps in full, with the code that hits them.
 
@@ -311,7 +313,7 @@ The skill configures the build plugin to upload mappings/symbols after a release
 
 **Unlocks:** Human-readable stack traces in the Issues view.
 
-**POC criteria:** SC-3 (Crash Detection — readable crash stacks alongside the full session timeline; pairs with the automatic crash capture from Step 2).
+**POC criteria:** SC-3 (Crash Detection — readable crash stacks alongside the full session timeline; pairs with the automatic crash capture from Step 2), PRE-9 (Symbol & Mapping Upload: runs in CI for every release build).
 
 **Docs:** [Issues & Crashes → Uploading Debug Information Files](https://docs.bitdrift.io/sdk/features/fatal-issues)
 
@@ -369,7 +371,7 @@ The skill records the variant a user is exposed to at the point the flag changes
 
 **Unlocks:** Slice any metric, crash, or funnel by feature-flag variant; spot regressions tied to a rollout.
 
-**POC criteria:** PRE-5 (Feature flags — forward feature-flag exposures for product-feature visibility), SC-7 (Insights & Visualization).
+**POC criteria:** PRE-5 (Feature flags — forward feature-flag exposures for product-feature visibility), SC-7 (Insights & Visualization), SC-15 (Release & Experiment Regression: exposures let Step 20 attribute a regression to a variant).
 
 **Docs:** [Fields](https://docs.bitdrift.io/sdk/features/fields) — confirm the exact feature-flag exposure API for your SDK version via **bd-docs** (search `feature flag exposure`).
 
@@ -455,7 +457,7 @@ A flow that has branches needs `or_matcher` branches, not a fictional linear seq
 
 **Unlocks:** A substantial, data-backed operating surface: focused crash and operational workflows plus five curated dashboards, instead of a sparse set of panels based on assumed event names.
 
-**POC criteria:** SC-3 (Crash Detection — root-cause classification, when observed crash data supports it), SC-7 (Insights & Visualization — 2–3 purpose-built dashboards), SC-11 (Customer Support — a dedicated dashboard when identity/support data exists).
+**POC criteria:** SC-3 (Crash Detection — root-cause classification, when observed crash data supports it), SC-7 (Insights & Visualization — 2–3 purpose-built dashboards), SC-11 (Customer Support — a dedicated dashboard when identity/support data exists), SC-13 (Critical User Journeys: bd-cuj funnel, Sankey and step duration), SC-14 (Alerting & SLOs: completion and key-step-duration alerts), SC-15 (Release & Experiment Regression: breakdowns by app version or flag variant), SC-16 (Runtime Workflows: every workflow here deploys with no app change).
 
 **Worked examples:** [examples/crash-workflow-bdrl-examples.md](examples/crash-workflow-bdrl-examples.md), [examples/cuj-funnel-pitfalls.md](examples/cuj-funnel-pitfalls.md), [examples/post-instrumentation-build-readout.md](examples/post-instrumentation-build-readout.md).
 
@@ -467,7 +469,7 @@ A flow that has branches needs `or_matcher` branches, not a fictional linear seq
 
 > **Prompt:** *"Map every in-scope POC criterion to a concrete bitdrift artifact — a chart, a workflow, a dashboard, or a captured session — and produce a readout a business stakeholder can review, with a portal link or screenshot proving each one."*
 
-Walk the [POC coverage matrix](#poc-success-criteria-coverage) below (or your own POC scope document, mapped to these IDs) and for each in-scope criterion capture: which step/workflow/dashboard covers it, a `bd-cli` command or portal link that proves it, and a pass/fail note. Build this incrementally as steps complete rather than reconstructing it at the end.
+Walk the [POC coverage matrix](#poc-success-criteria-coverage) below (or your own POC scope document, mapped to these IDs) and for each in-scope criterion capture: which step/workflow/dashboard covers it, a `bd-cli` command or portal link that proves it, and a status note. The readout uses the IDs and status values from [poc-criteria.md](poc-criteria.md), and covers every in-scope SC and PRE row plus the measurable REQ rows (REQ-1, REQ-4, REQ-5). Build this incrementally as steps complete rather than reconstructing it at the end.
 
 State what was actually confirmed and how. A row that says "deployed" when nothing has flowed through it yet should say that — the honest gaps are what make the verified rows credible, and an all-green readout on day three invites the wrong kind of scrutiny.
 
@@ -492,26 +494,26 @@ State what was actually confirmed and how. A row that says "deployed" when nothi
 | 5 | Entity ID | Entities: per-user history, Record Next Online | PRE-6, SC-11, SC-5 | [Entity ID](https://docs.bitdrift.io/sdk/features/entity-id) |
 | 6 | Network capture + path templates | Network tab, request/response correlation | SC-2, PRE-4 | [HTTP Traffic Logs](https://docs.bitdrift.io/sdk/features/http-traffic-logs) |
 | 7 | Structured custom logs | Workflow matching, alerts, breadcrumbs | SC-8, SC-7 | [Custom Logs](https://docs.bitdrift.io/sdk/features/custom-logs) |
-| 8 | Global fields | Dashboard filtering, session header user_id | SC-7, SC-11 | [Fields](https://docs.bitdrift.io/sdk/features/fields) |
+| 8 | Global fields | Dashboard filtering, session header user_id | SC-7, SC-11, PRE-8 | [Fields](https://docs.bitdrift.io/sdk/features/fields) |
 | 9 | App launch TTI + cold-start span waterfall | TTI histogram in Instant Insights → UX; per-phase launch histograms | SC-1, SC-7 | [Automatic Instrumentation](https://docs.bitdrift.io/sdk/features/automatic-instrumentation) |
-| 10 | Custom spans **for every journey element** | Spans waterfall, per-screen and per-phase duration histograms | SC-1, PRE-4 | [Spans](https://docs.bitdrift.io/sdk/features/spans) |
+| 10 | Custom spans **for every journey element** | Spans waterfall, per-screen and per-phase duration histograms | SC-1, PRE-4, SC-13, PRE-7 | [Spans](https://docs.bitdrift.io/sdk/features/spans) |
 | 11 | Device identification | Support tooling, production device lookup | SC-5, SC-11 | [Device](https://docs.bitdrift.io/sdk/features/device) |
-| 12 | Symbol/mapping upload | Readable crash stacks in Issues | SC-3 | [Issues & Crashes](https://docs.bitdrift.io/sdk/features/fatal-issues) |
+| 12 | Symbol/mapping upload | Readable crash stacks in Issues | SC-3, PRE-9 | [Issues & Crashes](https://docs.bitdrift.io/sdk/features/fatal-issues) |
 | 13 | New session on reset | Clean per-user Timeline entries | SC-6 | [Session Management](https://docs.bitdrift.io/sdk/features/session-management) |
 | 14 | Log framework forwarding | Existing logs visible in Timeline | PRE-3, SC-8 | [Integrations](https://docs.bitdrift.io/sdk/integrations) |
 | 15 | Analytics / beacon forwarding | Product-usage events in Timeline | PRE-2, SC-8, SC-7 | [Integrations](https://docs.bitdrift.io/sdk/integrations) |
-| 16 | Feature flag exposures | Slice metrics by flag variant | PRE-5, SC-7 | [Fields](https://docs.bitdrift.io/sdk/features/fields) |
+| 16 | Feature flag exposures | Slice metrics by flag variant | PRE-5, SC-7, SC-15 | [Fields](https://docs.bitdrift.io/sdk/features/fields) |
 | 17 | Session replay — confirm or disable | Wireframe replay in Timeline (**default on**) | SC-9 | [Session Replay](https://docs.bitdrift.io/product/timeline) |
 | 18 | Cross-link existing crash reporter | Session URL cross-tagged on incumbent tool's crashes | SC-3 | [Fatal Issues](https://docs.bitdrift.io/sdk/features/fatal-issues) |
 | 19 | Post-instrumentation data discovery | Validated signal catalog: sessions, events, spans, network, fields, Issues | Enables 20 | bd-cli skill |
-| 20 | Observed-data workflow + dashboard portfolio | ≥3 crash/Issue workflows, ≥7 operational workflows, 5 curated dashboards | SC-3, SC-7, SC-11 | bd-cli, bd-cuj skills |
+| 20 | Observed-data workflow + dashboard portfolio | ≥3 crash/Issue workflows, ≥7 operational workflows, 5 curated dashboards | SC-3, SC-7, SC-11, SC-13, SC-14, SC-15, SC-16 | bd-cli, bd-cuj skills |
 | 21 | Evaluation readout | Criterion-by-criterion, evidence-backed readout | All in-scope | — |
 
 ---
 
 ## POC success-criteria coverage
 
-This guide's own `SC-n` / `PRE-n` legend — what each ID means and the step(s) that cover it — self-contained and not tied to any specific customer's POC scope document. Use this to confirm the instrumentation plan covers whatever POC scope you're working against before kickoff; if you have a signed POC scope doc, map its rows to the IDs below.
+The step(s) that cover each `SC-n` / `PRE-n` ID. [poc-criteria.md](poc-criteria.md) defines every ID. Use this to confirm the instrumentation plan covers whatever POC scope you're working against before kickoff; if you have a signed POC scope doc, map its rows to the IDs below.
 
 ### Success Criteria & Use Cases
 
@@ -529,6 +531,14 @@ This guide's own `SC-n` / `PRE-n` legend — what each ID means and the step(s) 
 | SC-10 | Visual Performance (jank/slowness) | **2** | Automatic JankStats / responsiveness |
 | SC-11 | Customer Support | **5**, **11**, **8** (`user_id`), **20** (dedicated Entities/Support dashboard, when supported by observed data) | Entities + device support tooling, curated into its own dashboard |
 | SC-12 | Web views | **6** | Experimental / early-access on both platforms — Android via the Capture Gradle plugin, iOS as of SDK 0.23.11. Android needs the plugin flag **and** a non-null `WebViewConfiguration` **and** its individual capture flags (all default false); miss any one and it fails silently. Confirm the current API via bd-docs before enabling, and treat as a POC risk rather than a settled capability |
+| SC-13 | Critical User Journeys | **4**, **10**, **20** (bd-cuj) | Screen views and paired spans feed the bd-cuj funnel, Sankey and per-step latency percentiles |
+| SC-14 | Alerting & SLOs | **20** | Completion and key-step-duration alerts from the required portfolio |
+| SC-15 | Release & Experiment Regression | **16** + **20** | Flag exposures (Step 16) and app-version breakdowns (Step 20) attribute a regression |
+| SC-16 | Runtime Workflows | **20** | Every workflow is deployed with no app change or release |
+| SC-17 | Data Access & Export | **19**–**21** (bd-cli) | Discovery, the portfolio and the readout all pull data through the bd CLI |
+| SC-18 | Agent-Driven Operations | **19**–**21** (agents with bd-cli and skills) | An agent discovers the data, builds the workflows and writes the readout |
+| SC-19 | End-to-End Tracing | **6**, **20** | Trace-propagation headers come with network capture (Step 6); a workflow starts tracing for a chosen cohort (Step 20) |
+| SC-20 | Remote Device Diagnostics | Not covered | Built-in device commands need no app code but are off by default; enable them in the account. Profiling commands need recent OS versions |
 
 ### Required Pre-POC Engineering
 
@@ -541,10 +551,17 @@ This guide's own `SC-n` / `PRE-n` legend — what each ID means and the step(s) 
 | PRE-4 | Networking (okhttp/URLSession + custom) | **6** (standard clients) + **10** (custom networking via spans) |
 | PRE-5 | Feature flags | **16** |
 | PRE-6 | Entities | **5** |
+| PRE-7 | Custom Spans | **10** |
+| PRE-8 | Custom & Global Fields | **8** |
+| PRE-9 | Symbol & Mapping Upload | **12** |
 
-> **Every POC criterion above maps to at least one step**, including SC-12 (Web views) as of Step 6 — though WebView instrumentation is **experimental on both platforms**, so scope it as a POC risk rather than a settled capability, and confirm the current API via bd-docs before committing to it in a scope document.
+### Requirements and constraints
 
-**A gap in the criteria, not in the coverage.** SC-1 asks for p50/p90/p99 of "key flows," and its test plan asks for 2–3 of them. Since v1.2 the Step 10 default produces per-step percentiles for *every* screen and journey phase — so a POC now delivers journey-performance data that no criterion actually asks for. It lands as a bonus under SC-1 rather than as something the customer agreed in advance to be shown. If you own the POC scope template, consider an explicit criterion in a future revision: *"Per-step latency percentiles across a complete user journey, charted alongside funnel conversion."* That is a scope-template call, not a guide one — recorded here so it isn't lost.
+REQ-1 (SDK Overhead) is measured in Step 17 (replay overhead) and by comparing the pilot cohort with a control. REQ-5 (Build & Toolchain Compatibility) is closed by the build passing. The other REQ rows are not covered by instrumentation.
+
+> **Every POC criterion above except SC-20 maps to at least one step**, including SC-12 (Web views) as of Step 6 — though WebView instrumentation is **experimental on both platforms**, so scope it as a POC risk rather than a settled capability, and confirm the current API via bd-docs before committing to it in a scope document.
+
+Per-step journey latency, previously a bonus under SC-1, is now its own criterion: SC-13 (Critical User Journeys).
 
 ---
 

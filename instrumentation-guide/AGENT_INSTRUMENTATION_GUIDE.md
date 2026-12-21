@@ -1,5 +1,7 @@
 # Agent Instrumentation Runbook
 
+**Version 1.5**: POC criteria IDs are defined in [poc-criteria.md](poc-criteria.md); §2 adds SC-13..SC-16 and PRE-7..PRE-9, and the Step 21 readout uses its status values.
+
 **Version 1.4 — machine-consumable** — covers the 21-step guide, including a mandatory read-only post-instrumentation discovery phase before account-side workflows and dashboards.
 
 This is the **autonomous execution contract** for instrumenting any mobile app with the
@@ -8,12 +10,11 @@ human reference) with everything an agent needs to run **unattended**: a preflig
 halts on missing preconditions, a default value for every human decision point, a strict
 execution order, and verification gates phrased as checkable assertions.
 
-> **POC alignment.** Steps map to this guide's own generic `SC-n` (Success Criteria) /
-> `PRE-n` (Required Pre-POC Engineering) legend — self-contained shorthand, not tied to any
-> specific customer's POC scope document. The execution table in §2 lists the criteria each
-> step satisfies; the human guide's
+> **POC alignment.** Steps map to the `SC-n` (Success Criteria) / `PRE-n` (Required Pre-POC
+> Engineering) IDs defined in [poc-criteria.md](poc-criteria.md). The execution table in §2
+> lists the criteria each step satisfies; the human guide's
 > [POC coverage matrix](INSTRUMENTATION_GUIDE.md#poc-success-criteria-coverage) is the
-> authoritative legend and cross-walk. If the run is scoped to a customer's own signed POC
+> authoritative cross-walk. If the run is scoped to a customer's own signed POC
 > scope document, map that document's criteria to these IDs before starting, and instrument
 > exactly the steps whose criteria are in scope.
 
@@ -106,20 +107,20 @@ build is recorded as `DEFERRED`, not treated as a failure or a pass.
 | 5 | Entity ID | PRE-6, SC-11, SC-5 | [Step 5](INSTRUMENTATION_GUIDE.md#5-identify-users-with-entity-id) | Builds; `setEntityId`/`setEntityID` at the identity boundary (not the removed `registerOpaqueEntityId`), and `clearEntityId`/`clearEntityID` on logout if a logout path exists |
 | 6 | Network capture + path templates | SC-2, PRE-4 | [Step 6](INSTRUMENTATION_GUIDE.md#6-capture-network-traffic) | Builds; **every** dynamic route has a path template (cardinality gate — see ⚠️ below); exactly one OkHttp instrumentation path on Android (plugin **or** manual, never both); trace-propagation default surfaced to the user (see ⚠️ below) |
 | 7 | Structured custom logs | SC-8, SC-7 | [Step 7](INSTRUMENTATION_GUIDE.md#7-emit-structured-custom-logs) | Builds; messages are stable names, variable data in fields |
-| 8 | Global fields | SC-7, SC-11 | [Step 8](INSTRUMENTATION_GUIDE.md#8-attach-global-fields) | Builds |
+| 8 | Global fields | SC-7, SC-11, PRE-8 | [Step 8](INSTRUMENTATION_GUIDE.md#8-attach-global-fields) | Builds |
 | 9 | App launch TTI + cold-start waterfall | SC-1, SC-7 | [Step 9](INSTRUMENTATION_GUIDE.md#9-report-app-launch-tti--cold-start-span-waterfall) | Builds; TTI reported; root + 3 phase spans emit `_duration_ms`; root back-dated with a custom start **and** end time (both, or the SDK falls back to system time) in the SDK's clock domain (epoch, not monotonic uptime) |
-| 10 | Spans for every journey element | SC-1, PRE-4 | [Step 10](INSTRUMENTATION_GUIDE.md#10-span-every-element-of-the-user-journey) | Builds; start+end emit `_duration_ms`; **parity holds** — every Step 4 screen has a span and no span names a screen the app never emits; every hygiene item in the ⚠️ block below passes |
+| 10 | Spans for every journey element | SC-1, PRE-4, SC-13, PRE-7 | [Step 10](INSTRUMENTATION_GUIDE.md#10-span-every-element-of-the-user-journey) | Builds; start+end emit `_duration_ms`; **parity holds** — every Step 4 screen has a span and no span names a screen the app never emits; every hygiene item in the ⚠️ block below passes |
 | 11 | Device id / support *(opt-in)* | SC-5, SC-11 | [Step 11](INSTRUMENTATION_GUIDE.md#11-implement-device-identification-for-support) | Builds |
-| 12 | Symbol upload *(release only)* | SC-3 | [Step 12](INSTRUMENTATION_GUIDE.md#12-upload-symbol-files-for-readable-crash-stacks) | Upload step wired; uses SDK key |
+| 12 | Symbol upload *(release only)* | SC-3, PRE-9 | [Step 12](INSTRUMENTATION_GUIDE.md#12-upload-symbol-files-for-readable-crash-stacks) | Upload step wired; uses SDK key |
 | 13 | New session on logout/reset *(opt-in)* | SC-6 | [Step 13](INSTRUMENTATION_GUIDE.md#13-new-session-on-user-logout-or-journey-reset) | Builds; global fields re-applied after; on a logout boundary the entity ID is cleared and user-scoped fields removed |
 | 14 | Forward existing logger *(if detected)* | PRE-3, SC-8 | [Step 14](INSTRUMENTATION_GUIDE.md#14-forward-your-existing-log-framework) | Builds |
 | 15 | Forward analytics/beacon events *(if detected)* | PRE-2, SC-8, SC-7 | [Step 15](INSTRUMENTATION_GUIDE.md#15-forward-analytics--beacon-events) | Builds; events bridged at single submission point |
-| 16 | Feature flag exposures *(if detected)* | PRE-5, SC-7 | [Step 16](INSTRUMENTATION_GUIDE.md#16-record-feature-flag-exposures) | Builds; recorded at divergence point |
+| 16 | Feature flag exposures *(if detected)* | PRE-5, SC-7, SC-15 | [Step 16](INSTRUMENTATION_GUIDE.md#16-record-feature-flag-exposures) | Builds; recorded at divergence point |
 | 17 | Session replay *(on by default — verify only)* | SC-9 | [Step 17](INSTRUMENTATION_GUIDE.md#17-session-replay-wireframe--on-by-default) | Builds; the configuration in force is **stated** — enabled (the default and expected state), or disabled because the user asked. Never leave this unreported |
 | 18 | Cross-link existing crash reporter *(if detected)* | SC-3 | [Step 18](INSTRUMENTATION_GUIDE.md#18-cross-link-with-your-existing-crash-reporter) | Builds; session URL attached as a custom key/tag |
 | 19 | Post-instrumentation discovery | Enables 20 | [Step 19](INSTRUMENTATION_GUIDE.md#19-discover-and-validate-post-instrumentation-data) | **Read-only.** Signal catalog contains exact observed screen/event/span/network/field values, Issue/crash field availability, and representative session IDs after the target journey is exercised. HALT before Step 20 if the journey or required signals are unobserved. |
-| 20 | Observed-data workflow + dashboard portfolio | SC-3, SC-7, SC-11 | [Step 20](INSTRUMENTATION_GUIDE.md#20-build-workflows-and-dashboards-from-observed-data) | Driven by **bd-cli** + **bd-cuj**, not bd-instrumentation. Deploy ≥10 focused workflows, including ≥3 crash/Issue workflows, and 5 populated dashboards. Every matcher comes from the catalog **except schema-confirmed generic crash/report conditions used when no matching crash was observed**; workflows are LIVE; the exercised CUJ has populated Sankey/funnel/span charts. |
-| 21 | Evaluation readout | All in-scope | [Step 21](INSTRUMENTATION_GUIDE.md#21-generate-the-evaluation-readout) | Every in-scope criterion has a named artifact + a `bd-cli` command or portal link proving it |
+| 20 | Observed-data workflow + dashboard portfolio | SC-3, SC-7, SC-11, SC-13, SC-14, SC-15, SC-16 | [Step 20](INSTRUMENTATION_GUIDE.md#20-build-workflows-and-dashboards-from-observed-data) | Driven by **bd-cli** + **bd-cuj**, not bd-instrumentation. Deploy ≥10 focused workflows, including ≥3 crash/Issue workflows, and 5 populated dashboards. Every matcher comes from the catalog **except schema-confirmed generic crash/report conditions used when no matching crash was observed**; workflows are LIVE; the exercised CUJ has populated Sankey/funnel/span charts. |
+| 21 | Evaluation readout | All in-scope | [Step 21](INSTRUMENTATION_GUIDE.md#21-generate-the-evaluation-readout) | Every in-scope SC/PRE criterion, plus REQ-1, REQ-4 and REQ-5, has a named artifact + a `bd-cli` command or portal link proving it, and a status value from [poc-criteria.md](poc-criteria.md#status-values) |
 
 Build text in the step table means “recommended verification.” For every step, the
 agent must still run the static gate, record changed files, and check the affected
@@ -182,7 +183,7 @@ For `full-poc`, execute this sequence without collapsing its states:
 3. **PROPOSE (Step 20):** derive a portfolio plan from the catalog: ≥10 focused workflows (≥3 crash/Issue) and 5 dashboards. Include observed matcher values, sample evidence, workflow purpose, owner dashboard, and a replacement observed signal for every unavailable optional panel.
 4. **DEPLOY (Step 20):** after account-write authorization, create the proposed portfolio. Baseline crash workflows are mandatory even without a representative crash; confirm the generic crash/report condition and metadata with `bd schema`. IssueMatch classifiers must use observed report fields. Do not use an absent signal as a matcher.
 5. **EXERCISE and VERIFY (Step 20):** run the target journey again, verify workflow definitions against the catalog, require LIVE status and populated non-crash charts, and retain the resulting session IDs. A crash workflow may remain empty only when its matcher is valid and no matching crash has occurred.
-6. **READOUT (Step 21):** link each criterion to the catalog evidence and the resulting artifact, including deferred or unobserved capabilities.
+6. **READOUT (Step 21):** link each criterion to the catalog evidence and the resulting artifact, including deferred or unobserved capabilities. Use the IDs and status values from [poc-criteria.md](poc-criteria.md).
 
 ---
 

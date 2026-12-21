@@ -15,6 +15,7 @@ authorized workflow and dashboard portfolio. Both are included in `bitdriftlabs/
 | File | Audience | Use when |
 |------|----------|----------|
 | [INSTRUMENTATION_GUIDE.md](INSTRUMENTATION_GUIDE.md) | Human | You want to read through the steps, understand what each one does, and paste prompts manually |
+| [poc-criteria.md](poc-criteria.md) | Both | You need the definition of a POC criterion ID (`SC-`, `PRE-`, `REQ-`, `EX-`) or the status values a readout uses |
 | [AGENT_INSTRUMENTATION_GUIDE.md](AGENT_INSTRUMENTATION_GUIDE.md) | Agent | You want a fully autonomous run — point your agent at this file and say *"execute this runbook"* |
 | [CLEANUP_GUIDE.md](CLEANUP_GUIDE.md) | Human | You want to remove bitdrift instrumentation and return the app to its baseline state |
 | [AGENT_CLEANUP_GUIDE.md](AGENT_CLEANUP_GUIDE.md) | Agent | Autonomous cleanup — the inverse of the agent instrumentation runbook |

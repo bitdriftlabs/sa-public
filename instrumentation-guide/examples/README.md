@@ -40,6 +40,7 @@ the host; an old LAN address can make the loop appear instrumented while network
 | File | What it is |
 |------|-----------|
 | [crash-workflow-bdrl-examples.md](crash-workflow-bdrl-examples.md) | Two real Ripsaw/BDRL scripts — lock-contention thread attribution and vendor-SDK stack-trace attribution — annotated for reuse, with the cardinality guardrail that matters when copying them. |
+| [../poc-criteria.md](../poc-criteria.md) | Not an example: the canonical list of POC criterion IDs and status values that the readout examples report against. |
 | [evaluation-readout-sample.md](evaluation-readout-sample.md) | A real, deliberately partial historical evaluation readout (Step 21): useful for evidence format, but not a v1.4 portfolio-compliant run. |
 | [cuj-funnel-pitfalls.md](cuj-funnel-pitfalls.md) | Two mistakes that produce a silently-empty funnel — both hit for real while building one — and how to catch them in minutes instead of days. |
 | [journey-span-instrumentation.md](journey-span-instrumentation.md) | What spanning a whole user journey (Steps 4/9/10) produces, and the eight ways it goes quietly wrong — every one hit for real on iOS and Android. |

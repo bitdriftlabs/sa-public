@@ -13,6 +13,10 @@ rest credible.
 > signal catalog, **bd-observability-portfolio** to create the portfolio, and
 > [post-instrumentation-build-readout.md](post-instrumentation-build-readout.md) to record every
 > resource ID before producing this Step 21 readout.
+>
+> IDs and status values now follow [poc-criteria.md](../poc-criteria.md); this table predates
+> them. The journey monitoring detail below, filed here under SC-1 / SC-7, maps to SC-13
+> (Critical User Journeys).
 
 App: `ai.bitdrift.shop` (Android) · SDK 0.23.10 · Date: 2026-08-17
 Traffic during validation: ~60 simulated checkout journeys against a local demo backend.
