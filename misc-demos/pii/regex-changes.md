@@ -42,6 +42,29 @@ The fix uses symmetric alternation: if an opening quote is present, the same quo
 
 ---
 
+### 3. Quoted values — characters outside the class, missing closing quote
+
+**Problem:** With the alternation from change 2, a quoted value only matches when every character is in the class and the closing quote is present. The bare branch cannot start at a quote, so otherwise nothing matches and the whole value stays in the log:
+
+```
+secret="SuperS3cr3tP@ssw0rd(Testing)"
+api_key="sk-fake1234567890abcdef
+```
+
+**Before:**
+```
+(?:"[A-Za-z0-9._~+/=-]{8,}"|'[A-Za-z0-9._~+/=-]{8,}'|[A-Za-z0-9._~+/=-]{8,})
+```
+
+**After:**
+```
+(?:"(?:\\.|[^"]){8,}"?|'(?:\\.|[^']){8,}'?|[A-Za-z0-9._~+/=-]{8,})
+```
+
+Inside quotes, the closing quote marks the end of the value, so any character is accepted up to it. Backslash-escaped quotes are treated as part of the value. If the closing quote is missing (for example, a truncated message), everything up to the next matching quote or the end of the message is redacted. Bare values and the 8-character minimum are unchanged. This fix is applied to all `key=value` credential and device ID patterns.
+
+---
+
 ## Known Limitation — Structured Field Values
 
 The `name: ''` transform applies only to the **log message string**. Sensitive values that are emitted as **structured log fields** (key-value pairs in the fields map) are only redacted if their bare value independently matches a pattern — for example, a raw JWT, a UUID, a `Bearer <token>`, or an `encdvc_` token.
@@ -77,9 +100,9 @@ This is a structural gap in the current configuration that the message-level reg
 (?ix)
 (
   (?:authorization|proxy-authorization)\s*[:=]\s*bearer\s+[A-Za-z0-9._~+/=-]{8,}
-  | (?:access[_-]?token|refresh[_-]?token|auth[_-]?token|id[_-]?token|session[_-]?token|bearer|api[_-]?key)\s*[:=]\s*(?:"[A-Za-z0-9._~+/=-]{8,}"|'[A-Za-z0-9._~+/=-]{8,}'|[A-Za-z0-9._~+/=-]{8,})
-  | secret\s*[:=]\s*(?:"[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}"|'[A-Za-z0-9._~+/=!@\#$%^&*-]{8,}'|[A-Za-z0-9._~+/=!@\#$%^&*-]{8,})
-  | (?:device[_-]?id|client[_-]?device[_-]?id|oai[_-]?device[_-]?id)\s*[:=]\s*(?:"[A-Za-z0-9._:-]{8,}"|'[A-Za-z0-9._:-]{8,}'|[A-Za-z0-9._:-]{8,})
+  | (?:access[_-]?token|refresh[_-]?token|auth[_-]?token|id[_-]?token|session[_-]?token|bearer|api[_-]?key)\s*[:=]\s*(?:"(?:\\.|[^"]){8,}"?|'(?:\\.|[^']){8,}'?|[A-Za-z0-9._~+/=-]{8,})
+  | secret\s*[:=]\s*(?:"(?:\\.|[^"]){8,}"?|'(?:\\.|[^']){8,}'?|[A-Za-z0-9._~+/=!@\#$%^&*-]{8,})
+  | (?:device[_-]?id|client[_-]?device[_-]?id|oai[_-]?device[_-]?id)\s*[:=]\s*(?:"(?:\\.|[^"]){8,}"?|'(?:\\.|[^']){8,}'?|[A-Za-z0-9._:-]{8,})
   | Bearer\s+[A-Za-z0-9._~+/=-]{8,}
   | eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}
   | encdvc_[0-9a-f]{32,}

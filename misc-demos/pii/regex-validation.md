@@ -57,6 +57,16 @@ cargo run --bin test_regex
 | `oai_device_id: abcd1234efgh5678ijkl` | match | oai_device_id alphanumeric |
 | `client-device-id=550e8400e29b41d4a716446655440000` | match | client-device-id hex string |
 
+#### Quoted values (the whole value must be redacted)
+| Input | Expected | Label |
+|---|---|---|
+| `secret="SuperS3cr3tP@ssw0rd(Testing)"` | match | secret with characters outside the bare class |
+| `session_token="AQoXNk5fakeSESSession%2BToken"` | match | URL-encoded token |
+| `api_key='sk-fake1234567890:abcdef'` | match | single quotes, character outside the bare class |
+| `device_id="abcd1234/efgh5678"` | match | device_id with a character outside the bare class |
+| `secret="SuperS3cr3t\"Testing"` | match | escaped quote inside the value |
+| `api_key="sk-fake1234567890abcdef` | match | closing quote cut off |
+
 #### Bare Bearer tokens
 | Input | Expected | Label |
 |---|---|---|
@@ -109,7 +119,7 @@ cargo run --bin test_regex
 ```
 PASS: regex compiled successfully
 
-39 passed, 0 failed
+45 passed, 0 failed
 ```
 
 ## Regex Flags
